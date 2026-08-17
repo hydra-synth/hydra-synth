@@ -6,14 +6,20 @@
   "main": "./src/index.js",
   "exports": {
     ".": {
+      "types": "./src/hydra-synth.d.ts",
       "import": "./src/hydra-synth.js",
       "require": "./dist/hydra-synth.js"
     },
     "./src/glsl/glsl-functions.js": {
+      "types": "./src/glsl/glsl-functions.d.ts",
       "import": "./src/glsl/glsl-functions.js",
       "require": "./src/glsl/glsl-functions.js"
+    },
+    "./global": {
+      "types": "./src/global.d.ts"
     }
   },
+  "types": "./src/hydra-synth.d.ts",
   "unpkg": "./dist/hydra-synth.js",
   "scripts": {
     "dev-ssl": "budo ./dev/index.js --ssl --open --live --port 8000 --",

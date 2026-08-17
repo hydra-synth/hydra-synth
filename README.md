@@ -40,6 +40,33 @@ osc(4, 0.1, 1.2).out()
 const Hydra = require('hydra-synth')
 ```
 
+### To use types in sketches (autocompletion):
+
+In an npm project:
+
+```javascript
+// @ts-check
+/// <reference types="hydra-synth/global" />
+
+osc(20, 0.1, 0.8).kaleid(3).out()
+```
+
+With the CDN bundle (no `node_modules`), download `global.d.ts` and reference it from your sketch:
+
+```sh
+curl https://unpkg.com/hydra-synth/src/global.d.ts > global.d.ts
+```
+
+```javascript
+// @ts-check
+/// <reference path="./global.d.ts" />
+
+osc(20, 0.1, 0.8).kaleid(3).out()
+```
+
+The `/// <reference>` directive loads the type declarations, giving you autocompletion and inline documentation, while `// @ts-check` additionally enables type checking, so your editor also flags type errors in plain JavaScript files. In `.ts` files the `// @ts-check` line is unnecessary — the reference alone is enough.
+
+---
 
 The rest of this README is about configuring hydra-synth. For broader hydra documentation and usage, see [getting started](https://github.com/ojack/hydra#basic-functions), [interactive function documentation](https://ojack.xyz/hydra-functions/), and [Hydra Book (by Naoto Hieda)](https://hydra-book.naotohieda.com/#/).
 
@@ -64,6 +91,8 @@ If `opts` is specified, the default options (shown below) will be overridden.
   makeGlobal: true, // if false, will not pollute global namespace (note: there are currently bugs with this)
 
   detectAudio: true, // recommend setting this to false to avoid asking for microphone
+
+  enableStreamCapture: true, // if true, enables canvas.captureStream() and the vidRecorder (webm recording of the canvas)
 
   numSources: 4, // number of source buffers to create initially
 
@@ -91,7 +120,7 @@ where dt is the time elapsed in milliseconds since the last update
 ```javascript
 npm run dev
 ```
-Sets up an example using hydra-synth that is automatically updated when source files are updated. It is possible to write test code by editing /example/index.js or by writing hydra code into the developer console.
+Sets up an example using hydra-synth that is automatically updated when source files are updated. It is possible to write test code by editing /dev/index.js or by writing hydra code into the developer console.
 
 #### Non-global mode
 If makeGlobal is set to false, buffers and functions can be accessed via the synth property of the hydra instance.
