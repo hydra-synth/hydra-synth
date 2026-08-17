@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+### Added
+- TypeScript type definitions for the library API, the live-coding DSL globals, and the `glsl-functions` subpath, see [#100](https://github.com/hydra-synth/hydra-synth/issues/100)
+
 ## [1.4] - 2025-09-24
 ### Fixed
 - hard crashing when inputting invalid texture, fixed by @ojack and @ffd8
