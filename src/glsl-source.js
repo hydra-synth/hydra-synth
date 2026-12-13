@@ -20,10 +20,9 @@ class GlslSource {
 
   out(_output) {
     var output = _output || this.defaultOutput 
-    // output.renderPasses(glsl)
     if(output) {
       try{
-        var glsl = this.glsl(output)
+        var glsl = this.glsl()
         this.synth.currentFunctions = []
         output.render(glsl)
       } catch (error) {
@@ -33,13 +32,9 @@ class GlslSource {
   }
 
   glsl() {
-    //var output = _output || this.defaultOutput
     var self = this
-    // uniforms included in all shaders
-  //  this.defaultUniforms = output.uniforms
     var passes = []
     var transforms = []
-  //  console.log('output', output)
     this.transforms.forEach((transform) => {
       if(transform.transform.type === 'renderpass'){
         // if (transforms.length > 0) passes.push(this.compile(transforms, output))
