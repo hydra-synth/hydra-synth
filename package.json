@@ -45,6 +45,7 @@
   "devDependencies": {
     "browserify": "^17.0.0",
     "budo": "^11.8.4",
-    "esmify": "^2.1.1"
+    "esmify": "^2.1.1",
+    "vitest": "^5.1.2"
   }
 }
