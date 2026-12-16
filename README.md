@@ -93,6 +93,12 @@ npm run dev
 ```
 Sets up an example using hydra-synth that is automatically updated when source files are updated. It is possible to write test code by editing /example/index.js or by writing hydra code into the developer console.
 
+#### Unit Tests
+```
+node --test
+```
+Will run all the unit tests in the test/*.test.js files.
+
 #### Non-global mode
 If makeGlobal is set to false, buffers and functions can be accessed via the synth property of the hydra instance.
 ```javascript
