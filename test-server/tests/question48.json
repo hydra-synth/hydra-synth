@@ -1,0 +1,1 @@
+{"ticks":1,"code":"shape(3,0.5).repeat(6,6,0.5).out()"}

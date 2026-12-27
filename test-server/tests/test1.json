@@ -1,0 +1,1 @@
+{"ticks":190,"code":"src(o0).scale(1.1).blend(shape(5,.2).mult(osc(1,1,2)),.1).out()"}

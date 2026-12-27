@@ -1,0 +1,205 @@
+<html>
+  <script type="text/javascript" src="/hydra-synth.js"></script>
+  <style>
+    #error { padding: 1em }
+    textarea { width: 100%; }
+  </style>
+  <body>
+    <div style="display: flex">
+      <div style="flex: 1 1; margin-right: 1em">
+        <button id="run_all">Run All</button>
+        <ul id="test_list">         
+        </ul>
+      </div>
+      <div style="flex: 2 1 auto">
+        <label>
+          <div>Code:</div>
+          <textarea id="code"></textarea>
+        </label>
+        <label>
+          <div>JSON:</div>        
+          <textarea id="json"></textarea>
+        </label>
+        <div>
+          <button id="update">Evaluate Hydra</button>
+        </div>
+        <div>
+          <input id="test_name" type="text">
+          <button id="save">Save Test</button>
+        </div>
+        <div id="error">
+        </div>        
+        <canvas id="hydra" width="800" height="600" style="display: none;">
+        </canvas>
+        <img id="actual" width="800" height="600">
+        <img id="expected" width="800" height="600">
+      </div>
+    </div>
+  </body>
+  <script type="text/javascript">
+    const width = 800;
+    const height = 600;
+    const hydra_canvas = document.getElementById('hydra');
+    const hydra = new Hydra({canvas: hydra_canvas, detectAudio:false, autoLoop: false})
+
+    const test_list = document.getElementById('test_list');
+    const code_input = document.getElementById('code');
+    const test_name_input = document.getElementById("test_name");
+    const json_input = document.getElementById('json');
+
+    const error_div = document.getElementById('error');
+    function displayError(error) {
+      error_div.style = "background-color: #fcc";
+      error_div.innerText = error;  
+    }
+    function displaySuccess(string) {
+      error_div.style = "background-color: #cfc";          
+      error_div.innerText = string
+    }      
+    const expected = document.getElementById('expected'); // Image();
+    expected.onerror = () => {
+      displayError(`Error loading ${expected.src}`);
+    }
+
+    function getJsonFromInputs() {
+      const code = code_input.value;
+      var data = {code};
+      const json_string = json_input.value;
+      if(json_string != "") {
+        data = {...JSON.parse(json_string), code}
+      }
+      return data;
+    }      
+
+    document.getElementById('update').onclick = (event) => {
+      try {
+        const data = getJsonFromInputs();
+        run_hydra(data);
+      } catch(err) {
+        displayError(err);
+      }
+    }
+
+    document.getElementById('save').onclick = (event) => {
+      const name = test_name_input.value;
+      try {
+        const data = getJsonFromInputs();
+        run_hydra(data).then(() => {
+          return fetch(`/tests/${name}.json`, {method: 'PUT', headers: { 'Content-Type': 'application/json'}, body: JSON.stringify(data) })
+        }).then(() => {
+          hydra_canvas.toBlob((blob) => {
+            fetch(`/tests/${name}.png`, {method: 'PUT', headers: { 'Content-Type': 'image/png'}, body: blob })
+          }, 'image/png');
+        })
+      } catch(err) {
+        displayError(err);
+      }
+    }    
+
+    function run_hydra({code, ticks=1}) {
+      hydra.hush();
+      hydra.tick(0);
+      hydra.synth.time = 0;
+      return new Promise((resolve) => {
+        // wait for an animation frame so that the refresh has finished rendering an empty canvas.
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            hydra.eval(code);
+            if(Array.isArray(ticks)) {
+              ticks.forEach((tick)=> hydra.tick(tick));
+            } else {
+              for(var i = 0; i < ticks; i++) {
+                hydra.tick(1000);
+              }
+            }
+            hydra_canvas.toBlob(blob => {
+              actual.src = URL.createObjectURL(blob);
+            }, 'image/png');
+
+            //const actual = document.getElementById('actual');
+            resolve()
+          });
+        })
+      })
+    }
+
+    function getImageData(element) {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(element, 0, 0);
+      return ctx.getImageData(0, 0, width, height).data;
+    }
+
+    function compareWithImage(imagePath) {
+      return Promise.all([
+        new Promise((resolve) => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(resolve);
+          });
+        }).then(() => getImageData(hydra_canvas)),
+        new Promise((resolve) => {
+          expected.addEventListener('load', () => resolve(), { once: true });
+          expected.src = imagePath;
+        }).then(
+          () => expected.decode()
+        ).then(() => getImageData(expected)),
+      ]).then(([data1, data2]) => {
+        var failure = false;
+        for (let i = 0; i < data1.length; i++) {
+          if(data1[i] !== data2[i]) {
+            const xy = Math.trunc(i/4) 
+            const x = xy % width;
+            const y = Math.trunc(xy/width);
+            failure = true;
+            throw new Error(`Mismatch at (${x},${y}) - expected ${data2.slice(xy*4, xy*4+4)} got ${data1.slice(xy*4, xy*4+4)}`)
+          }
+        }
+      })
+    }
+
+    function loadTest(test) {
+      test_name_input.value = test;
+      return fetch(`/tests/${test}.json`).then(async (response) => {
+        const {code, ...json} = await response.json();
+        code_input.value = code;
+        json_input.value = JSON.stringify(json);
+        return run_hydra({code, ...json})
+      }).then(
+        () => compareWithImage(`/tests/${test}.png`)
+      ) 
+  }    
+
+    fetch("/tests.json").then(async (response) => {
+      const tests = await response.json();
+      console.log("tests:", tests);
+      tests.forEach((test) => {
+        const li = document.createElement('li');
+        li.innerText = test
+        li.onclick = () => {
+          loadTest(test).then(
+            () => displaySuccess(`Render matches for ${test}`)
+          ).catch(displayError)
+        }
+        test_list.append(li);
+      });
+      document.getElementById("run_all").onclick = async () => {
+        try {
+          for (const test of tests) {
+            await loadTest(test);
+          }
+           displaySuccess(`All tests successful`)
+        } catch(e) {
+          displayError(e);
+        }    
+      }
+    });
+
+    //compareWithImage("/tests/expected2.png");
+    // setTimeout(() => {
+    //   document.body.removeChild(a);
+    //   window.URL.revokeObjectURL(a.href);
+    // }, 300);    
+  </script>  
+</html>

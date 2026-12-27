@@ -1,0 +1,1 @@
+{"ticks":1,"code":"solid(1,1,0).layer(shape(999,0.5).repeat(4,4).rotate(3.14/4).luma().color(1,0,0)).out()"}

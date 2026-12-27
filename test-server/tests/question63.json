@@ -1,0 +1,1 @@
+{"ticks":4,"code":"shape(999,0.2).add(shape(999,0.1).scroll(.1,.1)).add(shape(999,0.1).scroll(-.1,.1))\n  .thresh().luma().color(.5,.5,.5).modulateScrollY(osc(0.1,40),0.1)\n  .add(shape(4).color(1,1,0).mult(shape(999).repeat(10,10,0.5).invert()).scale(0.5).rotate(0,0.1).scrollX(0.4)).scrollX(0,0.1).out()"}

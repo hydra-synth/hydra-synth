@@ -1,0 +1,1 @@
+{"ticks":1,"code":"solid(0,1,1).layer(\n  shape(4,0.9).repeat(12,12).invert().luma().color(1,0,1)\n  )\n  .modulate(voronoi(4,0,1).color(0,1),0.3)\n  .scrollY(0,-0.1)\n  .modulateScale(gradient().g(),2)\n  .out()"}

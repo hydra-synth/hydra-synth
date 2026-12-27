@@ -1,0 +1,1 @@
+{"ticks":1,"code":"shape(999,0.5).color(0,1,1)\n  .modulate(noise(999,1).pixelate(1,9999).color(1,0))\n  .add(\n  shape(999,0.5).color(1,0,0)\n   .modulate(noise(998,1).pixelate(1,9999).color(1,0))).out()"}

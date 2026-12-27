@@ -1,0 +1,1 @@
+{"ticks":1,"code":"shape(4).modulateScrollY(osc(1,1).pixelate(1,1)).out()"}

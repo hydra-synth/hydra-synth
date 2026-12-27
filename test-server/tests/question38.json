@@ -1,0 +1,1 @@
+{"ticks":1,"code":"shape(999,0.5).repeat(4,4).rotate(3.14/4)\n  .modulate(noise(3)).out()"}
