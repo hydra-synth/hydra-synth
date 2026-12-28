@@ -43,7 +43,7 @@
     const width = 800;
     const height = 600;
     const hydra_canvas = document.getElementById('hydra');
-    const hydra = new Hydra({canvas: hydra_canvas, detectAudio:false, autoLoop: false})
+    window.hydra = new Hydra({canvas: hydra_canvas, detectAudio:false, autoLoop: false})
 
     const test_list = document.getElementById('test_list');
     const code_input = document.getElementById('code');
@@ -107,11 +107,12 @@
         // wait for an animation frame so that the refresh has finished rendering an empty canvas.
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
-            hydra.eval(code);
-            resolve(hydra.ready())
+            resolve(eval(`(async() => {${code}})()`));
           })
         })
-      }).then(() => {
+      })
+      .then(() => hydra.ready())
+      .then(() => {
         if(Array.isArray(ticks)) {
           ticks.forEach((tick)=> hydra.tick(tick));
         } else {
@@ -142,8 +143,7 @@
       }).then(
         () => expected.decode()
       ).then(() => getImageData(expected)
-      ).then(([data1, data2]) => {
-        console.log(data1, data2);
+      ).then((data2) => {
         var failure = false;
         for (let i = 0; i < data1.length; i++) {
           if(data1[i] !== data2[i]) {
