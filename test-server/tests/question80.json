@@ -1,0 +1,1 @@
+{"ticks":1,"code":"s0.initImage(\"/data/pexels-dominika-roseclay-977935-jpg.jpg\")\n\n\nosc(30,0.1,1.5).layer(src(s0).luma()).out()"}

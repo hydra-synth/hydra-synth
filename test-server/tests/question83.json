@@ -1,0 +1,1 @@
+{"ticks":1,"code":"s0.initImage(\"/data/pexels-dominika-roseclay-977935-jpg.jpg\")\n\n\n\nsrc(s0).scrollY(0,.1).kaleid(4).out()"}

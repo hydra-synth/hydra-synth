@@ -1,0 +1,1 @@
+{"ticks":15,"code":"c=document.createElement(\"canvas\")\nc.width=c.height=400\ns1.init({src:c})\nc=c.getContext(\"2d\")\nc.fillStyle=\"white\"\nc.fillRect(0,0,400,400)\nc.fillStyle=\"black\"\nc.font=\"100px serif\"\nc.textAlign=\"center\"\nc.fillText(\"hallo\", 200, 200);\nosc(6,0.1,1.5).mask(src(s1).invert()).out()"}

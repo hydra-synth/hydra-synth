@@ -108,21 +108,20 @@
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
             hydra.eval(code);
-            if(Array.isArray(ticks)) {
-              ticks.forEach((tick)=> hydra.tick(tick));
-            } else {
-              for(var i = 0; i < ticks; i++) {
-                hydra.tick(1000);
-              }
-            }
-            hydra_canvas.toBlob(blob => {
-              actual.src = URL.createObjectURL(blob);
-            }, 'image/png');
-
-            //const actual = document.getElementById('actual');
-            resolve()
-          });
+            resolve(hydra.ready())
+          })
         })
+      }).then(() => {
+        if(Array.isArray(ticks)) {
+          ticks.forEach((tick)=> hydra.tick(tick));
+        } else {
+          for(var i = 0; i < ticks; i++) {
+            hydra.tick(1000);
+          }
+        }
+        hydra_canvas.toBlob(blob => {
+          actual.src = URL.createObjectURL(blob);
+        }, 'image/png');
       })
     }
 

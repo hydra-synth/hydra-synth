@@ -1,0 +1,1 @@
+{"ticks":5,"code":"s0.initImage(\"/data/pexels-dominika-roseclay-977935-jpg.jpg\")\nsrc(s0).rotate(0,0.1).out()"}

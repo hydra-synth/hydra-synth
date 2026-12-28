@@ -1,0 +1,1 @@
+{"ticks":1,"code":"s0.initImage(\"/data/pexels-dominika-roseclay-977935-jpg.jpg\")\n\nsrc(s0).modulateScale(src(s0).pixelate(32,32).thresh(),-1,2).out()"}
