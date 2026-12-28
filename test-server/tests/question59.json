@@ -1,0 +1,1 @@
+{"ticks":145,"code":"shape(4).color(1,1,0).mult(shape(999).repeat(10,10,0.5).invert()).out()"}

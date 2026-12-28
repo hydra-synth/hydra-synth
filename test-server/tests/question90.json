@@ -1,0 +1,1 @@
+{"ticks":1,"code":"s0.initImage(\"/data/pexels-dominika-roseclay-977935-jpg.jpg\")\n\nsrc(s0).modulateScale(shape(999,0,1)).modulate(osc(2,1).rotate(Math.PI/2)).out()"}

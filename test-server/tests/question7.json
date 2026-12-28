@@ -1,0 +1,1 @@
+{"ticks":1,"code":"shape(999).color(1,0,0).scrollY(0.3)\n  .add(shape(999).color(1,1,0))\n  .add(shape(999).color(0,1,0).scrollY(-0.3)).out()"}

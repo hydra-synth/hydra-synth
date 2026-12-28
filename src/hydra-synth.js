@@ -153,6 +153,15 @@ class HydraRenderer {
     this.sandbox.set('afterUpdate', (dt) => {})
   }
 
+  /**
+   * Waits for any sources to finish loading
+   * 
+   * @returns {Promise<*>}
+   */
+  ready() {
+    return Promise.all(this.s.map((s) => s.ready()))
+  }
+
   loadScript(url = "") {
    const p = new Promise((res, rej) => {
      var script = document.createElement("script");

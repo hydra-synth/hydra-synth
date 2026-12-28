@@ -1,0 +1,1 @@
+{"ticks":1,"code":"shape(4).repeat(4,4).rotate(3.14/4).out()"}

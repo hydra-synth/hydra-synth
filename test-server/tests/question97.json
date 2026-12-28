@@ -1,0 +1,1 @@
+{"ticks":15,"code":"s0.initImage(\"/data/pexels-dominika-roseclay-977935-jpg.jpg\")\n\n\n\nsrc(s0).repeat(3,3).modulateScrollY(osc(1,2).pixelate(3,1),1).out()"}

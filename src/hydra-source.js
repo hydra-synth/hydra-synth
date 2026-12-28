@@ -2,7 +2,16 @@ import Webcam from './lib/webcam.js'
 import Screen from './lib/screenmedia.js'
 import { debugLog } from './lib/log.js'
 
+/** @import REGL from 'regl' */
 class HydraSource {
+  /**
+   * @param {object} obj
+   * @param {REGL.Regl} obj.regl
+   * @param {number} obj.width
+   * @param {number} obj.height
+   * @param {*} obj.pb
+   * @param {string=} obj.label
+   */
   constructor ({ regl, width, height, pb, label = ""}) {
     this.label = label
     this.regl = regl
@@ -15,27 +24,50 @@ class HydraSource {
       shape: [ 1, 1 ]
     })
     this.pb = pb
+    this.promise = Promise.resolve(false);
   }
 
-  init (opts, params) {
-    if ('src' in opts) {
-      this.src = opts.src
+  /**
+   * @returns {Promise<boolean>}
+   */
+  ready() {
+    return this.promise;
+  }
+
+  /**
+   * 
+   * @param {object} obj 
+   * @param {boolean=} obj.dynamic
+   * @param {REGL.TextureImageData=} obj.src
+   * @param {REGL.Texture2DOptions=} params
+   * @returns {Promise<boolean>}
+   */
+  init ({dynamic, src}={}, params) {
+    if (src != undefined) {
+      this.src = src
       this.tex = this.regl.texture({ data: this.src, ...params })
     }
-    if ('dynamic' in opts) this.dynamic = opts.dynamic
+    if (dynamic != undefined) this.dynamic = dynamic
+    return this.promise = Promise.resolve(true);
   }
 
+  /**
+   * @param {*} index 
+   * @param {REGL.Texture2DOptions=} params 
+   * @returns {Promise<boolean>}
+   */
   initCam (index, params) {
     const self = this
-    Webcam(index)
-      .then(response => {
-        self.src = response.video
-        self.dynamic = true
-        self.tex = self.regl.texture({ data: self.src, ...params })
-      })
-      .catch(err => console.log('could not get camera', err))
+    return this.promise = Webcam(index)
+      .then(response => this.init({src: response.video, dynamic: true}, params))
+      .catch(err => {console.log('could not get camera', err); return false})
   }
 
+  /**
+   * @param {string} url 
+   * @param {REGL.Texture2DOptions=} params 
+   * @returns {Promise<boolean>}
+   */  
   initVideo (url = '', params) {
     // const self = this
     const vid = document.createElement('video')
@@ -43,59 +75,78 @@ class HydraSource {
     vid.autoplay = true
     vid.loop = true
     vid.muted = true // mute in order to load without user interaction
-    const onload = vid.addEventListener('loadeddata', () => {
-      this.src = vid
-      vid.play()
-      this.tex = this.regl.texture({ data: this.src, ...params})
-      this.dynamic = true
-    })
-    vid.src = url
+    return this.promise = new Promise((resolve, reject) => {
+      vid.addEventListener('loadeddata', () => {
+        vid.play()
+        resolve(vid)
+      })
+      vid.addEventListener('error', (error) => reject(error));
+      vid.src = url
+    }).then((vid) => this.init({dynamic: true, src: vid}, params))
   }
 
+  /**
+   * @param {string} url 
+   * @param {REGL.Texture2DOptions=} params 
+   * @returns {Promise<boolean>}
+   */  
   initImage (url = '', params) {
     const img = document.createElement('img')
     img.crossOrigin = 'anonymous'
-    img.src = url
-    img.onload = () => {
-      this.src = img
-      this.dynamic = false
-      this.tex = this.regl.texture({ data: this.src, ...params})
-    }
+    return this.promise = new Promise((resolve, reject) => {
+      img.src = url
+      img.onload = () => {
+        resolve(img)
+      }
+      img.onerror = (error) => {
+        reject(error)
+      }
+    }).then((img) => this.init({dynamic: false, src: img}, params))
   }
 
+  /**
+   * @param {string} streamName 
+   * @param {REGL.Texture2DOptions=} params 
+   * @returns {Promise<boolean>}
+   */   
   initStream (streamName, params) {
     //  console.log("initing stream!", streamName)
     let self = this
     if (streamName && this.pb) {
-      this.pb.initSource(streamName)
-
-      this.pb.on('got video', function (nick, video) {
-        if (nick === streamName) {
-          self.src = video
-          self.dynamic = true
-          self.tex = self.regl.texture({ data: self.src, ...params})
-        }
-      })
+      return this.promise = new Promise((resolve, reject) => {
+        this.pb.initSource(streamName)
+        this.pb.on('got video', function (nick, video) {
+          if (nick === streamName) {
+            resolve(video);
+          }
+          // TODO: should this do a reject?
+        });
+      }).then((video) => this.init({dynamic: true, src: video}, params)) 
+    } else {
+      return Promise.resolve(false)
     }
   }
 
   // index only relevant in atom-hydra + desktop apps
   initScreen (index = 0, params) {
-    const self = this
-    Screen()
-      .then(function (response) {
-        self.src = response.video
-        self.tex = self.regl.texture({ data: self.src, ...params})
-        self.dynamic = true
-        //  console.log("received screen input")
-      })
-      .catch(err => console.log('could not get screen', err))
+    return this.promise = Screen()
+      .then((response) => this.init({src: response.video, dynamic: true}, params))
+      .catch(err => {console.log('could not get screen', err); return false})
   }
 
+  /** @type {Record<string,CanvasRenderingContext2D>} */
   // cache for the canvases, so we don't create them every time
   canvases = {}
 
-  // Creates a canvas and returns the 2d context
+  /**
+   * Creates a canvas and returns the 2d context
+   * 
+   * Note: This directly returns the context, not a promise like the other init methods
+   *  
+   * @param {number=} width 
+   * @param {number=} height 
+   * @returns {CanvasRenderingContext2D}
+   */
   initCanvas (width = 1000, height = 1000) {
     if (this.canvases[this.label] == undefined) {
       const canvas = document.createElement("canvas");
@@ -112,12 +163,16 @@ class HydraSource {
     } else {
       ctx.clearRect(0, 0, width, height)
     }
-    this.init({ src: canvas })
+    this.init({ src: canvas, dynamic: true })
 
     this.dynamic = true
     return ctx
   }
 
+  /**
+   * @param {number} width 
+   * @param {number} height 
+   */
   resize (width, height) {
     this.width = width
     this.height = height
@@ -131,12 +186,13 @@ class HydraSource {
     }
     this.src = null
     this.tex = this.regl.texture({ shape: [ 1, 1 ] })
+    this.promise = Promise.resolve(false);
   }
 
   tick (time) {
     //  console.log(this.src, this.tex.width, this.tex.height)
     if (this.src && this.dynamic === true) {
-      if (this.src.videoWidth && this.src.videoWidth !== this.tex.width) {
+      if ('videoWidth' in this.src && this.src.videoWidth !== this.tex.width) {
         debugLog(
           this.src.videoWidth,
           this.src.videoHeight,
@@ -146,7 +202,7 @@ class HydraSource {
         this.tex.resize(this.src.videoWidth, this.src.videoHeight)
       }
 
-      if (this.src.width && this.src.width !== this.tex.width) {
+      if ('width' in this.src && this.src.width !== this.tex.width) {
         this.tex.resize(this.src.width, this.src.height)
       }
 

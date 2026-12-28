@@ -1,0 +1,1 @@
+{"ticks":15,"code":"s0.initImage(\"/data/pexels-dominika-roseclay-977935-jpg.jpg\")\n\n\n\nsrc(s0).color(1,1,0).hue(()=>time/5).modulate(osc(3,1,1.5),0.3).out()"}

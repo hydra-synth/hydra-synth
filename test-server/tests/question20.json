@@ -1,0 +1,1 @@
+{"ticks":1,"code":"osc(60,-0.1).kaleid(2).rotate(Math.PI/2).out()"}

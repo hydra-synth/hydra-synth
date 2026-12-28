@@ -1,0 +1,1 @@
+{"ticks":1,"code":"shape(999,0.4).diff(shape(999,0.2)).scale(1,2,1)\n  .repeat(2,1).out()"}

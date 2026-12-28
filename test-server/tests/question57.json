@@ -1,0 +1,1 @@
+{"ticks":145,"code":"src(o0).hue(0.01).scrollY(0.01).layer(shape(1,-0.9,0).r().color(1,0,0)).out()"}

@@ -1,0 +1,1 @@
+{"ticks":190,"code":"await loadScript(\"https://cdn.jsdelivr.net/gh/geikha/hyper-hydra@latest/hydra-blend.js\")\n\nosc(30)\n\t.screen(noise(3,1).pm())\n\t.linearBurn(gradient(1).hue(.3))\n\t.out()"}

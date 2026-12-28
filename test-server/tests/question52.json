@@ -1,0 +1,1 @@
+{"ticks":1,"code":"shape(4).scrollY(0.15).modulateScale(gradient().g().color(1,0)).color(0,1,0).mask(shape(4,1)).scale(1,1/1.5,0.5)\n  .add(shape(4).scrollY(-0.15).color(1,0,0)).out()"}

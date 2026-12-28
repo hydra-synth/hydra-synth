@@ -1,0 +1,1 @@
+{"ticks":190,"code":"await loadScript(\"https://cdn.jsdelivr.net/gh/geikha/hyper-hydra@latest/hydra-arithmetics.js\")\n\nosc(10,.1,2)\n\t.mod(gradient().asin().cos())\n\t.step(noise(2).unipolar().div(o0))\n\t.blend(o0,.2)\n\t.out()"}

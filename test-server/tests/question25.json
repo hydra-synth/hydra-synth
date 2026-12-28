@@ -1,0 +1,1 @@
+{"ticks":3,"code":"shape(4).scale(1,()=>Math.sin(time)).out()"}
