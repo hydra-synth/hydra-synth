@@ -8,6 +8,9 @@ const server = createServer(async (req, res) => {
   if (req.url === '/' && req.method === 'GET') {
     res.writeHead(200, { 'Content-Type': 'text/html' });
     res.end(fs.readFileSync(path.join(import.meta.dirname, "./index.html")));
+  } else if (req.url === '/live' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'text/html' });
+    res.end(fs.readFileSync(path.join(import.meta.dirname, "./live.html")));    
   } else if (req.url === '/hydra-synth.js' && req.method === 'GET') {
     res.writeHead(200, { 'Content-Type': 'text/javascript' });
     res.end(fs.readFileSync(path.join(import.meta.dirname, "../dist/hydra-synth.js")));
