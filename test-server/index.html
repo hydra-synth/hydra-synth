@@ -87,12 +87,11 @@
       const name = test_name_input.value;
       try {
         const data = getJsonFromInputs();
-        run_hydra(data).then(() => {
-          return fetch(`/tests/${name}.json`, {method: 'PUT', headers: { 'Content-Type': 'application/json'}, body: JSON.stringify(data) })
-        }).then(() => {
-          hydra_canvas.toBlob((blob) => {
-            fetch(`/tests/${name}.png`, {method: 'PUT', headers: { 'Content-Type': 'image/png'}, body: blob })
-          }, 'image/png');
+        run_hydra(data).then((blob) => {
+          return Promise.all([
+            fetch(`/tests/${name}.png`, {method: 'PUT', headers: { 'Content-Type': 'image/png'}, body: blob }),
+            fetch(`/tests/${name}.json`, {method: 'PUT', headers: { 'Content-Type': 'application/json'}, body: JSON.stringify(data) }),
+          ])
         })
       } catch(err) {
         displayError(err);
@@ -102,14 +101,15 @@
     function run_hydra({code, ticks=1}) {
       hydra.hush();
       hydra.tick(0);
+      hydra.generator.init();
       hydra.synth.time = 0;
       return new Promise((resolve) => {
         // wait for an animation frame so that the refresh has finished rendering an empty canvas.
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
+        //requestAnimationFrame(() => {
+          //requestAnimationFrame(() => {
             resolve(eval(`(async() => {${code}})()`));
-          })
-        })
+          //})
+        //})
       })
       .then(() => hydra.ready())
       .then(() => {
@@ -120,9 +120,12 @@
             hydra.tick(1000);
           }
         }
-        hydra_canvas.toBlob(blob => {
-          actual.src = URL.createObjectURL(blob);
-        }, 'image/png');
+        return new Promise((resolve) => {
+          hydra_canvas.toBlob(blob => {
+            actual.src = URL.createObjectURL(blob);
+            resolve(blob)
+          }, 'image/png');
+        })
       })
     }
 
@@ -135,15 +138,16 @@
       return ctx.getImageData(0, 0, width, height).data;
     }
 
-    function compareWithImage(imagePath) {
-      const data1 = getImageData(actual);
-      new Promise((resolve) => {
-        expected.addEventListener('load', () => resolve(), { once: true });
-        expected.src = imagePath;
-      }).then(
-        () => expected.decode()
-      ).then(() => getImageData(expected)
-      ).then((data2) => {
+    function compareWithImage(blob, imagePath) {
+      return Promise.all([
+        createImageBitmap(blob).then((img) => getImageData(img)),
+        new Promise((resolve) => {
+          expected.addEventListener('load', () => resolve(), { once: true });
+          expected.src = imagePath;
+        }).then(
+          () => expected.decode()
+        ).then(() => getImageData(expected))
+      ]).then(([data1, data2]) => {
         var failure = false;
         for (let i = 0; i < data1.length; i++) {
           if(data1[i] !== data2[i]) {
@@ -165,7 +169,7 @@
         json_input.value = JSON.stringify(json);
         return run_hydra({code, ...json})
       }).then(
-        () => compareWithImage(`/tests/${test}.png`)
+        (blob) => compareWithImage(blob, `/tests/${test}.png`)
       ) 
   }    
 
